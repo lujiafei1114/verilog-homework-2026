@@ -1,19 +1,20 @@
-module cd4017(clk, rst, inh, cout, q);
-    input clk;
-    input rst;
-    input inh;
-    output cout;
-    output [9:0] q;
-    reg [9:0] q = 10'b0000000001;
-    assign cout = q[4];
-    always @(posedge clk) begin
-        if (rst)
-            q <= 10'b0000000001;
-        else if (!inh) begin
-            if (q[4])
-                q <= 10'b0000000001;
-            else
-                q <= {q[8:0], q[9]};
-        end
-    end
+module cd4017(clk,reset,inhibit,cout,q);
+	input clk,reset,inhibit;
+	output cout;
+	output [9:0] q;
+	reg [3:0] count;
+	always@(posedge clk or posedge reset)
+	begin
+		if(reset)
+			count<=0;
+		else if(!inhibit)
+		begin
+			if(count==9)
+				count<=0;
+			else
+				count<=count+1;
+		end
+	end
+	assign q=10'b0000_0000_01<<count;
+	assign cout=!(count<9);
 endmodule
