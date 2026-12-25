@@ -1,39 +1,23 @@
-
-`timescale 1ns / 1ns
-module clk_gen_o(clk);
-    output reg clk;
-    initial begin
-        clk = 1'b0;
-        forever #10 clk = ~clk;
+module clk_gen_o(clk_500hz, clk_1hz, clk_2hz);
+    input clk_500hz;
+    output reg clk_1hz = 1'b0;
+    output reg clk_2hz = 1'b0;
+    	reg [8:0] cnt1 = 9'd0;
+    	reg [7:0] cnt2 = 8'd0;
+    	always @(posedge clk_500hz) begin
+     	if (cnt1 >= 9'd249) begin
+            cnt1 <= 9'd0;
+            clk_1hz <= ~clk_1hz;
+        end
+        else
+            cnt1 <= cnt1 + 1'b1;
     end
-endmodule
-
-module led_blink(clk, led_fast, led_slow);
-    input clk;
-    output reg led_fast;
-    output reg led_slow;
-    reg [3:0] count_f;
-    reg [5:0] count_s;
-    initial begin
-        count_f = 4'd0;
-        count_s = 6'd0;
-        led_fast = 1'b0;
-        led_slow = 1'b0;
-    end
-    always @(posedge clk) begin
-        if(count_f == 4'd4) begin
-            led_fast <= ~led_fast;
-            count_f <= 4'd0;
+    always @(posedge clk_500hz) begin
+        if (cnt2 >= 8'd124) begin
+            cnt2 <= 8'd0;
+            clk_2hz <= ~clk_2hz;
         end
-        else begin
-            count_f <= count_f + 1'd1;
-        end
-        if(count_s == 6'd49) begin
-            led_slow <= ~led_slow;
-            count_s <= 6'd0;
-        end
-        else begin
-            count_s <= count_s + 1'd1;
-        end
+        else
+            cnt2 <= cnt2 + 1'b1;
     end
 endmodule
